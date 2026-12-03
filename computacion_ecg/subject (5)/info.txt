@@ -1,0 +1,4 @@
+Nombre: Daniel
+Edad: 21
+Genero: Masculino
+Carrera: Ing. Computación

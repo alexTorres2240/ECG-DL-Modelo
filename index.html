@@ -1,0 +1,495 @@
+  <!DOCTYPE html>
+  <html lang="es">
+  <head>
+      <meta charset="UTF-8">
+      <title>Identificación Electrocardiográfica</title>
+      <style>
+          body {
+              background-color: #171717;
+              font-family: Arial, sans-serif;
+              margin: 0;
+              height: 100vh;
+              display: flex;
+              flex-direction: column;
+          }
+
+          header {
+              color: #4dfa02;
+              padding: 10px;
+              text-align: center;
+              font-family: "Consolas", monospace;
+              font-size: 48px;
+              font-style: bold;
+          }
+
+          .content {
+              flex: 1;
+              display: flex;
+              flex-direction: row;
+          }
+
+          .subject-identification {
+              flex: 1;
+              background-color: #171717;
+              color: #0f0;
+              padding: 10px;
+              margin: 10px;
+              border: 2px solid #0f0;
+          }
+
+          .right {
+              flex: 1;
+              background-color: #171717;
+              color: #0f0;
+              padding: 10px;
+              margin: 10px;
+              border: 2px solid #0f0;
+          }
+
+          #id_header {
+              font-family: "Consolas", monospace;
+              font-size: 24px;
+              font-weight: bold;
+              color: white;
+              text-align: center;
+          }
+
+          #ecg_header {
+              font-family: "Consolas", monospace;
+              font-size: 24px;
+              font-weight: bold;
+              color: white;
+              text-align: center;
+          }
+
+          .accion-btn {
+              padding: 10px 20px;
+              font-family: monospace;
+              font-size: 16px;
+              color: white;
+              background-color: #171717;
+              border: 1px solid #0f0;
+              cursor: pointer;
+              transition: all 0.1s ease;
+          }
+
+          .accion-btn:hover {
+              background-color: #0f0;
+              color: #171717;
+          }
+
+          .accion-btn:active {
+              transform: translateY(2px);
+              box-shadow: 0 0 5px #0f0 inset;
+          }
+
+
+      </style>
+  </head>
+  <body>
+
+  <header>
+      Identificación Electrocardiográfica
+  </header>
+
+  <div class="content">
+      
+      <div class="subject-identification">
+          <header id="id_header">Identificación de Sujeto</header>
+
+          <div id="data-container" style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; border: 2px dashed #0f0; padding: 5px;">
+              <img id="subject_img" alt="Imagen" style="width: 200px; height: 200px; object-fit: cover;">
+
+              <div id="data-text" style="color: #0f0; font-family: monospace; display: flex; flex-direction: column; gap: 5px; font-size: 20px;">
+                  <div><span style="color: #0f0;">Nombre:</span> <span id="subj_name" style="color: white;">?</span> </div>
+                  <div><span style="color: #0f0;">Apellido:</span> <span id="subj_lastname" style="color: white;">?</span> </div>
+                  <div><span style="color: #0f0;">Edad:</span> <span id="subj_age" style="color: white;">?</span> </div>
+                  <div><span style="color: #0f0;">Género:</span> <span id="subj_genre" style="color: white;">?</span>  </div>
+                  <div><span style="color: #0f0;">Carrera:</span> <span id="subj_career" style="color: white;">?</span> </div>
+                  <div><span style="color: #0f0;">Matrícula:</span> <span id="subj_id" style="color: white;">?</span> </div>
+                  <div><span style="color: #0f0;">Coincidencia:</span> <span id="subj_coincidence" style="color: white;">?</span> </div>
+              </div>
+          </div>
+
+      </div>
+
+      <div class="right">
+          <header id="id_header">Análisis Electrocardiográfico</header>
+
+          <div id="graficas-container" style="display: flex; flex-direction: column; gap: 10px;">
+              <canvas id="ecg_graph" width="400" height="115" style="background-color: #171717; border: 1px solid #0f0;"></canvas>
+              <canvas id="sample_graph" width="400" height="115" style="background-color: #171717; border: 1px solid #0f0;"></canvas>
+              
+              <div id="buttons-container" style="display: flex; gap: 10px; align-items: center; justify-content: center;">
+                  <button class="accion-btn identify-button">
+                      Identificar Sujeto
+                  </button>
+                  <button class="accion-btn graphs-button">
+                      Limpiar Gráficas
+                  </button>
+                  <button class="accion-btn subject-button">
+                      Limpiar Sujeto
+                  </button>
+              </div>
+          </div>
+      </div>
+
+  </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    
+    let subj_name = document.getElementById("subj_name").innerText.trim();
+    let subj_lastname = document.getElementById("subj_lastname").innerText.trim();
+    let subj_age = document.getElementById("subj_age").innerText.trim();
+    let subj_genre = document.getElementById("subj_genre").innerText.trim();
+    let subj_career = document.getElementById("subj_career").innerText.trim();
+    let subj_id = document.getElementById("subj_id").innerText.trim();
+    let subj_coincidence = document.getElementById("subj_coincidence").innerText.trim();
+    let subj_img_64;
+
+    const clear_subj_btn = document.querySelector(".accion-btn.subject-button");
+    const clear_graphs_btn = document.querySelector(".accion-btn.graphs-button");
+
+    document.getElementById("subject_img").src = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAgICAgJCAkKC" + 
+    "gkNDgwODRMREBARExwUFhQWFBwrGx8bGx8bKyYuJSMlLiZENS8vNUROQj5CTl9VVV93cXecnNEBCAgICAkICQoKCQ0ODA4NE" + 
+    "xEQEBETHBQWFBYUHCsbHxsbHxsrJi4lIyUuJkQ1Ly81RE5CPkJOX1VVX3dxd5yc0f/CABEIAFAAUAMBIgACEQEDEQH/xAAvA" + 
+    "AEAAwEBAQEAAAAAAAAAAAAAAQYHBQQDAgEBAQEAAAAAAAAAAAAAAAAAAQAC/9oADAMBAAIQAxAAAADVhoEVLjq7CJoKCvzn9" + 
+    "loyAnU0DK70PcAhXApGo50njCLvVNFH6gRWKsPhz6Esitq0L3ZfNaqrFnH4Zjo+boCBQVOnZho4/wD/xAAwEAACAQICBggHA" + 
+    "QAAAAAAAAABAgMEBQAgBhEhMVFhEBMiM0FCcXIwMjVSc5HBQ//aAAgBAQABPwD4rMFBLEADeTiW+22MkdcX9ikjEV9tshA64" + 
+    "p71IGFYMAVIIO4jM7Kis7EBVBJPADFzuctdIQCVhB7Kf09NsuctDIASWhJ7Sf0YRldVZSCrAEHiDl0gmMdvKD/Rwp9N5y6Pz" + 
+    "GS3hSe7cqPTeMukUZegVx5JQT6HZl0diKULOfPKSPQbMs0STRPE41q6kHFbRTUU5jkGzyN4MOmhopq2cRxjZ528FGIYkhiSJ" + 
+    "BqVFAGWWogh72ZE9zAYnrLRURmOaogdeBYYlttlYkx3NU5Fg2IrdZVIMlzV+QYLiGstECCOGogRR4BsRVEE3dTI/tYHJeLy8" + 
+    "TtTUzanHzvw5DDFmYsxJY7ydpyqWVgykhhuI2HFnvLyutNUtrc/I/Hkeipl6inml+xGb9DBZmYsx1knWTzOcMykMp1MDrB5j" + 
+    "FNL11PDL96K37GLn9OrPwt8G1/TqP8ACuP/xAAYEQEBAQEBAAAAAAAAAAAAAAABEBEgAP/aAAgBAgEBPwDojSNyZDh9/8QAG" + 
+    "REAAgMBAAAAAAAAAAAAAAAAASAAEBEw/9oACAEDAQE/AOovUKCf/9k="
+
+    clear_subj_btn.addEventListener("click", () => {
+        document.getElementById("subj_name").textContent = "?"
+        document.getElementById("subj_lastname").textContent = "?"
+        document.getElementById("subj_age").textContent = "?"
+        document.getElementById("subj_genre").textContent = "?"
+        document.getElementById("subj_career").textContent = "?"
+        document.getElementById("subj_id").textContent = "?"
+        document.getElementById("subj_coincidence").textContent = "?"
+        document.getElementById("subject_img").src = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAgICAgJCAkKC" + 
+            "gkNDgwODRMREBARExwUFhQWFBwrGx8bGx8bKyYuJSMlLiZENS8vNUROQj5CTl9VVV93cXecnNEBCAgICAkICQoKCQ0ODA4NE" + 
+            "xEQEBETHBQWFBYUHCsbHxsbHxsrJi4lIyUuJkQ1Ly81RE5CPkJOX1VVX3dxd5yc0f/CABEIAFAAUAMBIgACEQEDEQH/xAAvA" + 
+            "AEAAwEBAQEAAAAAAAAAAAAAAQYHBQQDAgEBAQEAAAAAAAAAAAAAAAAAAQAC/9oADAMBAAIQAxAAAADVhoEVLjq7CJoKCvzn9" + 
+            "loyAnU0DK70PcAhXApGo50njCLvVNFH6gRWKsPhz6Esitq0L3ZfNaqrFnH4Zjo+boCBQVOnZho4/wD/xAAwEAACAQICBggHA" + 
+            "QAAAAAAAAABAgMEBQAgBhEhMVFhEBMiM0FCcXIwMjVSc5HBQ//aAAgBAQABPwD4rMFBLEADeTiW+22MkdcX9ikjEV9tshA64" + 
+            "p71IGFYMAVIIO4jM7Kis7EBVBJPADFzuctdIQCVhB7Kf09NsuctDIASWhJ7Sf0YRldVZSCrAEHiDl0gmMdvKD/Rwp9N5y6Pz" + 
+            "GS3hSe7cqPTeMukUZegVx5JQT6HZl0diKULOfPKSPQbMs0STRPE41q6kHFbRTUU5jkGzyN4MOmhopq2cRxjZ528FGIYkhiSJ" + 
+            "BqVFAGWWogh72ZE9zAYnrLRURmOaogdeBYYlttlYkx3NU5Fg2IrdZVIMlzV+QYLiGstECCOGogRR4BsRVEE3dTI/tYHJeLy8" + 
+            "TtTUzanHzvw5DDFmYsxJY7ydpyqWVgykhhuI2HFnvLyutNUtrc/I/Hkeipl6inml+xGb9DBZmYsx1knWTzOcMykMp1MDrB5j" + 
+            "FNL11PDL96K37GLn9OrPwt8G1/TqP8ACuP/xAAYEQEBAQEBAAAAAAAAAAAAAAABEBEgAP/aAAgBAgEBPwDojSNyZDh9/8QAG" + 
+            "REAAgMBAAAAAAAAAAAAAAAAASAAEBEw/9oACAEDAQE/AOovUKCf/9k="
+    });
+
+    let ecgChart;
+    let sampleChart;
+
+    const crearECGChart = () => {
+        const ctxECG = document.getElementById('ecg_graph').getContext('2d');
+
+        if (ecgChart) ecgChart.destroy();
+
+        ecgChart = new Chart(ctxECG, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'ECG (Tiempo Real)',
+                    data: [],
+                    borderColor: '#f5f24e',
+                    borderWidth: 3,
+                    fill: false,
+                    pointRadius: 0.2
+                }]
+            },
+            options: {
+                scales: {
+                    x: { 
+                        grid: { color: '#449150' }, 
+                        ticks: { color: '#0f0' },
+                        title: { display: true, text: 'Tiempo (s)', color: '#0f0', font: { size: 14, weight: 'bold' } }
+                    },
+                    y: { 
+                        grid: { color: '#449150' }, 
+                        ticks: { color: '#0f0' },
+                        title: { display: true, text: 'Voltaje (mV)', color: '#0f0', font: { size: 14, weight: 'bold' } }
+                    }
+                }
+            }
+        });
+    };
+
+    const crearSampleChart = () => {
+        const ctxSample = document.getElementById('sample_graph').getContext('2d');
+
+        if (sampleChart) sampleChart.destroy();
+
+        sampleChart = new Chart(ctxSample, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'ECG (Muestra)',
+                    data: [],
+                    borderColor: '#4ef5dc',
+                    borderWidth: 3,
+                    fill: false,
+                    pointRadius: 0.2
+                }]
+            },
+            options: {
+                scales: {
+                    x: { 
+                        grid: { color: '#449150' }, 
+                        ticks: { color: '#0f0' },
+                        title: { display: true, text: 'Tiempo (s)', color: '#0f0', font: { size: 14, weight: 'bold' } }
+                    },
+                    y: { 
+                        grid: { color: '#449150' }, 
+                        ticks: { color: '#0f0' },
+                        title: { display: true, text: 'Voltaje (mV)', color: '#0f0', font: { size: 14, weight: 'bold' } }
+                    }
+                }
+            }
+        });
+    };
+
+    const MAX_POINTS = 100;
+
+    const getData = () => {
+
+        fetch('/adc')
+            .then(resp => resp.text())
+            .then(value => {
+
+                const mv = parseFloat(value);
+
+                ecgChart.data.labels.push('');  
+                ecgChart.data.datasets[0].data.push(mv);
+
+                if (ecgChart.data.labels.length > MAX_POINTS) {
+                    ecgChart.data.labels.shift();
+                    ecgChart.data.datasets[0].data.shift();
+                }
+
+                ecgChart.update('none');
+            })
+            .catch(err => console.error('Error obteniendo ADC:', err));
+    };
+
+
+    setInterval(getData, 2);
+
+    document.querySelector('.accion-btn.identify-button').addEventListener('click', () => {
+        fetch('/identify_subject')
+            .then(resp => resp.json())
+            .then(data => {
+                const samples = data.samples;  
+
+                switch (data.predicted_class) {
+                    case 0:
+                        document.getElementById("subj_name").textContent = "Kitzia Daniela"
+                        document.getElementById("subj_lastname").textContent = "García Durán"
+                        document.getElementById("subj_age").textContent = "24"
+                        document.getElementById("subj_genre").textContent = "Femenino"
+                        document.getElementById("subj_career").textContent = "Ing. Computación"
+                        document.getElementById("subj_id").textContent = "1196792"
+                        document.getElementById("subj_coincidence").textContent = data.confidence
+                        document.getElementById("subject_img").src = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAgICAgJCAkKCgkNDgw" +
+                            "ODRMREBARExwUFhQWFBwrGx8bGx8bKyYuJSMlLiZENS8vNUROQj5CTl9VVV93cXecnNEBCAgICAkICQoKCQ0ODA4NExEQEBE" +
+                            "THBQWFBYUHCsbHxsbHxsrJi4lIyUuJkQ1Ly81RE5CPkJOX1VVX3dxd5yc0f/CABEIAFAAUAMBIgACEQEDEQH/xAAwAAABBQE" + 
+                            "BAQAAAAAAAAAAAAAFAQIDBAcGCAABAQEBAAAAAAAAAAAAAAAAAAABAv/aAAwDAQACEAMQAAAA1lFdqN+dkJ2S5LBXo37Gtlh" + 
+                            "GyNPlVARiGkZHW8huXrWcX6D8+6RLqiRviVK7DLADRlbWGshbA44fHG+XAd8tQcbjylOXt1jVoBllMvOhmy+kyeDbHZgVNqy" + 
+                            "y074sMDDgUa1XFc/z6n//xAA3EAACAQMDAQYDBAoDAAAAAAABAgMABBEFBhJBEyEiMWFxBxCBMkJRUhQVICMkM1NikbGCodH" +
+                            "/2gAIAQEAAT8Az8sUSAMmr7emgWUvZPd82BweyRpMe/GoN57fmnEAuyhJwGdCqk+5oEEAg5FYrFH54rem5pJ55NMs5CIozwm" + 
+                            "ZfN3/ACirHbN9c8JHAjStV0O9tnklXxpkk4rY+65ormLTLyXlBIeMDN5xv0X2PzNY+Wu350/Sb26H2kjPH1Y9wrblst1qq8/" + 
+                            "Fx8Zz1JNCKNFAAHlV3ChDZK4xWsWws9SkWNuKkh0K9PUeoNbd1P8AWmjWN4cc3jAkA6OvcwrP7HxDuDHosUX9W4X/AAnirSZ" + 
+                            "5FuSsYky4C+BymMnGSR0Ga29+mi94yNccSzAiSUyYwcZ763Bb3E9xOQGYRgBVLlVatZgMSwkQooRinNM8X9a+HF8Tp95ak/y" + 
+                            "p+a+0gpHz8zXxIvAbiztR9xDIfrWxIYZdSvVkAykamlFtD4kj4pywSFz3/Su2tp7yQAc0J88eVb2SBNHfCgHtYuPvyr4eTcN" +
+                            "Qu0J7mgT/AKNRSKPvCg6nqPkTW9nMusTt0AVR9K25epZa9bl2xHMDC3ucEVdPfQxfuZCIznyj5kVbyX8lxlpB2fmxMXDPtW8" + 
+                            "9SS4nisomyIjzk9CRgCtmycNaQfmjYVGajORRNSyIiO7sAoGSScCtxXSXWo3DocqXwDV6pLj/ACK21uO/jsRHcIZwBhX+99a" + 
+                            "1/cNy1u4hj7IdXPnUfKSR3YkliSSa0C47DV7RicePiT791QyBgCKiNbn3hFpLm0tkEt1jxfkiz/tq1HWdT1Cf+Lu5pAWB4Fi" + 
+                            "E+ijAq4k7/wDlU7A9k3qwNbauVMZ7Fg46jqK3JbObKWaTjGAM95xUICrQcq4YHBBBzWl711KyYJcgXMPr4XFaTqlnqVstxay" +
+                            "h08j0Kn8GHQ1f3MlzczTyNl5JGdj6sahy8if21cfZHvUj5jjHqatkuRawSQW3B1Vys4jI7TkSShYeZXFXktxJcMJ5pJGU4Bd" +
+                            "i2M9/dnypGzwFMO/6CugNbf1qfR9QjuEyYzhZk6On/o6VKc5NWpwzseg/2akZTH3+eRUikPx/DNaNqeqRW0tjFD21r2iyyZH" + 
+                            "dF/fmr9JVvrgSjDFyfQjoR6YqMfYPrTDMn0FeQxSmv//EABURAQEAAAAAAAAAAAAAAAAAADBB/9oACAECAQE/AFqf/8QAFBE" + 
+                            "BAAAAAAAAAAAAAAAAAAAAQP/aAAgBAwEBPwBP/9k=";
+                        break;
+                    case 1:
+                        document.getElementById("subj_name").textContent = "Luis Alberto"
+                        document.getElementById("subj_lastname").textContent = "Godínez Martínez"
+                        document.getElementById("subj_age").textContent = "22"
+                        document.getElementById("subj_genre").textContent = "Masculino"
+                        document.getElementById("subj_career").textContent = "Ing. Computación"
+                        document.getElementById("subj_id").textContent = "1183384"
+                        document.getElementById("subj_coincidence").textContent = data.confidence
+                        document.getElementById("subject_img").src = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAgICAgJCAkKCgkNDgw" + 
+                            "ODRMREBARExwUFhQWFBwrGx8bGx8bKyYuJSMlLiZENS8vNUROQj5CTl9VVV93cXecnNEBCAgICAkICQoKCQ0ODA4NExEQEBE" + 
+                            "THBQWFBYUHCsbHxsbHxsrJi4lIyUuJkQ1Ly81RE5CPkJOX1VVX3dxd5yc0f/CABEIAFAAUAMBIgACEQEDEQH/xAAwAAABBAM" + 
+                            "BAAAAAAAAAAAAAAAGAQQFBwIDCAABAQEBAAAAAAAAAAAAAAAAAAABAv/aAAwDAQACEAMQAAAAt5M01MQHDngswjo3XHZGVAd" + 
+                            "BVgmzwqexOb9FkR4CC9q66AOpqYs2CbzbebMdiA5Dmo3UCOFENYhbDTBPPGD/ADXWLAdoog4psjUfsYBqIP6iPSwJISLJQZY" + 
+                            "8msYVBZolAxHwCSvOiaQv2oj0hE2f/8QANRAAAgEDAgMFBAkFAAAAAAAAAQIDAAQRBSEGEjETIkFhcQcQFFEyQlJicoGRscE" + 
+                            "gI1OCg//aAAgBAQABPwD38Rcf6Zot09mkEl1cJ9MIQqIfkSal9q2tGbMVjZrH9k87Vo3tQs7mZYdTtRbZ6TIxdB+Ko5I5Y0k" + 
+                            "idXRgCrKcgg+IIrH9PHnFjaNaizs3Hxs69fGGP7VM7OWZiSST13JJp0KgZrcdK9nfE89jqEGlTyE2dw/Ki/4pWrFYrFc7UXN" + 
+                            "cezy3PFt8gH0OyhH5IGqx03SIYS14motMw7jrAUjTz361ecJ3cdml5FdRzI33Chr4O4ZuVI2f8IzVhFPZ6vpj8jo3xMLDII6" + 
+                            "SAGoLztRuN65/Kufy9+u2FpLxvaCW2ZzPp7fQ2JZDgMCepWtajfs7SGG1QjoZHUs0mB13qfhqS5sry+R5kMbAQW3OTE3IO9l" + 
+                            "fOrcTXEVkpSJY1Vg3IiKduhJrUYWWLTjDJERDqAkcH6qsArEmraTDA+BqN8ihWKIrUbQyalaTSOTEIJECffyGDA9QavtEjnj" + 
+                            "cNeXPKxOwYDGfPrU9xq8dvNBbQwLGGKwoM7KB4nxNaWnPcMmoQRq7KBt3SWHjWpaf2kMlsmcS4T0Bq3GAqjoBioegpaIrFTR" + 
+                            "CRMHqNx61qMM8yIsEiowcE8wyCB4EVe2l4I/7l/OxJ6QIEVRUmkhXhdrm5kCNkhyOtCUSzZG/8VBtioH2FKfcaluYYsB3GT0" + 
+                            "A3Jq6d55pWtXCSRhchhlWzvvWpa7eWpKz2Dr5gcyn0IqXVb68BCIYo/mf4Ao6vLpupW8UpzBPHuT1VgcZq2ukfG4q3OQKSrj" + 
+                            "UoIshcuwOMCpdZnuGKRDC85TIO2R1q1nM06gYy37Zxn86s9RiHEeoWrMAJYVaP/mStXkamNuZVcY8aljHalQVB64HQVxNPH2" + 
+                            "0IyCUYVZwzCCLBIcItadqLrgScrDpts36GreWOVcowNXN2yWhuV69iX/3PdUfqasoOzt4Ys/UwT69asEA1A/JB+1cYvPDq0U" + 
+                            "iOyMOflYEgioONtbjthBJIsyjoX2apOI79weUIufU0nb395EjuWkmlRMn77BaWPsyVI6YH6VcqFIbHcY4Pkahuri0ftIWwV6" + 
+                            "g7g0QW0a1U5JLop9FoRKqr3hkAAUdY0y0uJVlu8zEFSiI7sWPyCiuMreO802O8iDEqBN3l5WKHY7H38IWfxfEFghQsqOZW9I" + 
+                            "xTB5Bz7Hwo2xkV0cd1hg04eIGKUgyI4BP2vkfzFf/xAAZEQADAAMAAAAAAAAAAAAAAAABEBEAIDD/2gAIAQIBAT8A3mTqUF/" + 
+                            "/xAAUEQEAAAAAAAAAAAAAAAAAAABA/9oACAEDAQE/AE//2Q==";
+                        break;
+                    case 2:
+                        document.getElementById("subj_name").textContent = "Oscar"
+                        document.getElementById("subj_lastname").textContent = "Leyva Herrera"
+                        document.getElementById("subj_age").textContent = "21"
+                        document.getElementById("subj_genre").textContent = "Masculino"
+                        document.getElementById("subj_career").textContent = "Ing. Computación"
+                        document.getElementById("subj_id").textContent = "C11223"
+                        document.getElementById("subj_coincidence").textContent = data.confidence
+                        document.getElementById("subject_img").src = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAgICAgJCAkKCgkNDgw" + 
+                            "ODRMREBARExwUFhQWFBwrGx8bGx8bKyYuJSMlLiZENS8vNUROQj5CTl9VVV93cXecnNEBCAgICAkICQoKCQ0ODA4NExEQEBE" + 
+                            "THBQWFBYUHCsbHxsbHxsrJi4lIyUuJkQ1Ly81RE5CPkJOX1VVX3dxd5yc0f/CABEIAFAAUAMBIgACEQEDEQH/xAAwAAABBQE" + 
+                            "BAQAAAAAAAAAAAAAHAgMEBQYBAAgBAQEBAAAAAAAAAAAAAAAAAAABAv/aAAwDAQACEAMQAAAAMSHkakYYOCg0UximD1e/H/0" + 
+                            "wajvlHU9QCP2yytLr5eUsxx6wplzZTkV0kI8ghwbeisqq6CirzY0dxLIcjuQ+07VETNDHT1pM/bVllxuPmYrSkhyJJBIPY7U" + 
+                            "cIo8dD23d0VgJhIbzbg0ACTX/xAAxEAACAQMCBQMCBQQDAAAAAAABAgMABBEFEgYhIjFRE0FhB3EQMmKBkSNCUsFykuH/2gA" + 
+                            "IAQEAAT8AK0RU00UEbSSuFQdya1z6lJa3ElvplmJ9nJpZWKrn4AqX6mcSlsiSzT4EFWv1U1hHBurW1mTwgMdaTxRoerw77W9" + 
+                            "TcAN0b9DqT5BoEHmDkfgB+Br6m306WNnaxI4R5N8svZQB2WtM0O/1YM1uoSBTt3tScAxqn9S6cn4rUOD54EL28u/HdTVtd3d" + 
+                            "lNvhlaN1ODgD/AHXBuopqWgWs4Taw3I4Bz1L+ArNE19TLSea40oq/QUmyGOFBXFaXfQ6TpttA9hcSbEBdk2AFj9zS8S6VJky" + 
+                            "l7bBHTMMZz4qXiPSJSyxQXLkjusRxWr2zi6uJ4oZfSI3noPT5DeK4H0yfStCiim5SSSPKR4D0r5oGjRri6wF/pQh55MyLle4" + 
+                            "D9JrUtHcwvDHJcRjaoXpyen5HfNWuiommXAniLMwKLuAJC1BZXDMxE3pYJ3qw7nt3IpNLklu7SOeUvFOVgm2AjoJyQT4NKAA" + 
+                            "AByHahQNGiK1CJpLWQKxBBVhj9JzTdadqvzfrHKsdxGu44Tp5jlz+9WMZSNDMqlx3IHercvPqdovTtRi7Z8AUKFCi5oufFeo" + 
+                            "fFXjtH6iqdp9j3xmr9XVwGu7li/8AcMVaTzRqUknLjPTuA3D7kVpWEt9+Blzn9qWT4oS/FCT4o0a1zXLLRLI3V0ScnbHGv5p" + 
+                            "G8CrLVp9TsIdQeJEeQtmNSSAFYgDJq81OzX864IHuOdG5FxIPTUhT3NcMa+t5Ne2EpUTW0h2fqi/8pCMUKWmrUdTsNOi9W8u" + 
+                            "Y4U9tx5sfAHcmuMNbOs64pQMLa3ASIH+XauDb0tpfoP2WSTYfu1XiIQQVzXpmGNn2kk8lA9z4q3v7rTNbe8jYGSOd8+GzyKn" + 
+                            "4rSOPtNnYRXqm0k8k7ov+1RTRyqrIwZSMgg5BpTWt/US+mZ4dNjFvH2ErdUp/0tG5uLu/aa4lklZc5Z2LMccz+1RvvaRiwJI" + 
+                            "PvnJbmcVwRBHc21zZiQR3An3KT/l7fsRyNSaRcsRvtpB529Q/kVNpcqSLI6GOKJDsz3ZyO/7VfRmS9u3jQ7TIdvI4xUkcqIj" + 
+                            "sGBBK+PmtK13VNJcGzumRPeM9UZ+61wxxpaauUtZ1EF4ey90k/wCBpMt1n26j9z2ovLC8ZjcqwySR896aedjj1mGe+AAf5Fa" + 
+                            "Xqd3p1x60buSGwRnvjyTXCuvjWbIsxHqoBn5BrjvXTYQLDHt3lGOT2GekE1cSmSaRt7EFiRmu/cmgKtbmS1uEnjcq8bq6keV" + 
+                            "Oa//EABgRAAIDAAAAAAAAAAAAAAAAAAEwEBEg/9oACAECAQE/AIo4Cgn/xAAUEQEAAAAAAAAAAAAAAAAAAABA/9oACAEDAQE" + 
+                            "/AE//2Q==";
+                        break;
+                    case 3:
+                        document.getElementById("subj_name").textContent = "Alejandro"
+                        document.getElementById("subj_lastname").textContent = "Torres Villalobos"
+                        document.getElementById("subj_age").textContent = "21"
+                        document.getElementById("subj_genre").textContent = "Masculino"
+                        document.getElementById("subj_career").textContent = "Ing. Computación"
+                        document.getElementById("subj_id").textContent = "1190585"
+                        document.getElementById("subj_coincidence").textContent = data.confidence
+                        document.getElementById("subject_img").src = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAgICAgJCAkKCgkNDgw" + 
+                            "ODRMREBARExwUFhQWFBwrGx8bGx8bKyYuJSMlLiZENS8vNUROQj5CTl9VVV93cXecnNEBCAgICAkICQoKCQ0ODA4NExEQEBE" + 
+                            "THBQWFBYUHCsbHxsbHxsrJi4lIyUuJkQ1Ly81RE5CPkJOX1VVX3dxd5yc0f/CABEIAFAAUAMBIgACEQEDEQH/xAAwAAABBQE" + 
+                            "BAQAAAAAAAAAAAAAEAgMFBgcACAEBAQEBAAAAAAAAAAAAAAAAAAABAv/aAAwDAQACEAMQAAAA2Bp5OoyIPihtZnmWKPW3Y7r" + 
+                            "wv7yhxPxowbM7TCwCuRjQnV876vUywTBaWkmKSjlrqmumDJLZfu+XrrpEeQGodGioVO3xlMLEZRS3pAtb4hig58WzZE26ISX" + 
+                            "EV6uiYw9sZv8AltoP/8QANhAAAgEEAQIDBAkCBwAAAAAAAQIDAAQFERIGIRMxQRAiYXEHFEJRUoGRocIVICMyM2KCorH/2gA" + 
+                            "IAQEAAT8AIor7Ly9htI1aRhtm4qvqTVlk4rvkANEEDYB/cHRBoXEBlMImTxANlOQ5fp/YB7DWZycWLtPrczBYkkQOSwXsx1W" + 
+                            "V69S9uzMceZEClYkeTiAD+MAVadXZuzLG3uQuzvTDn8ANtRyt6863LzuZ1cuspYlgxO9g10915EZo0vZXDMX5u7e4w/iaWRG" + 
+                            "VWQ8gw2pHfY9grdE19JGfe7yTYyPYgtXBb4yardA69P1qOMurkEbQb1vuflUPEPAQWV9sH7b+C6FdFdQ3CO1jIfciHZfVUHp" + 
+                            "r0K0rKyhlOwRsewmpHKoza8gTXWckk2cuZnhWLxW5hde/5Ae/X9PuFtLe6cKsUzMEYnW+NWuIuL0stsY5CPM89VMngSvE5Ad" + 
+                            "G0RsdiKubSRMfY5SICSHmY2JGwH8xusNOyX8Urw+NtxzX7RViNlatpEEUYQe4FAHyFK1EURsV9ImFhsjFfNNK7ymSNB+AKOa" + 
+                            "gCosHDc4zGBbSGXVpGm5RyCqV3sCsF07LZs8k8MCycdaiXQ3WQ6UvEvVMUiLCzo+winaeZHwJrqjEF+kskxkDeFEJV0oXvHX" + 
+                            "SmOvJshHNFBKUjbayAbUMPIMDUS8VApfb9JaNIuKQswi5SmVhslEA7msYipjbVNaCRKuj/t7VmM9FZ3dvDFcSM+/fhgjEjEN" + 
+                            "2Ab7hWN6hMr6uruQOsrBVnUIwDHso16du1ZGaBunr4ySpHG0DBnb/ACrv1NfR1eMYJbDZ1Egf5F2pBQoiiK62xkl9iGeKFpm" + 
+                            "gPMxL5unqBXRl942LnxTSeHcQc9A7B4Sd1ZQ3oKt8CmNs/Cgiec99uz8Wbfc7IpunIMrb6uLYxlO68JGJrrXKJZYNMKr7uLn" + 
+                            "hyXfdYlP8q6Es5osWLmbe5v8AT2NERio6FGppooVLySKi/ex1V51XAj+HawmVvxMeK+eqxZv763t768kQPIm0jjRUWLf7k1k" + 
+                            "MnmrJyj2vjw+jRkBvzBrFZTO3tyESP6rCezFyC+vgBusxj7aLN2lysKyTi2ZiZNsNhgAfnVtnEVB40QVQ3HaHtsfA6qCaORQ" + 
+                            "yMCKHlWVyxtmMMeufHZY+lX11PcXBMkhPF+J3UdszrDptcRJGfgG1o/kRXTrbimtm81dnUfdyOyv5Gri15DRWoLVYH5BdCp3" + 
+                            "kub28u2+ynhxj5AhB8/eLGr+MRY+1jkCyLFDuRGG+T109emNpYeb+EXH1fk2ypKcimz6dqw9w17YpNyBYliPioJAq/uTJfPs" + 
+                            "7YyFB/wAlB/8ARUUKus7HWjKzj9aIUM3HQ3SNJDMs8LakH71bZ+2aEtdqY2UegJDfKsnnpr3cMC+BDvRb7bVE0apHGkZ4oP3" + 
+                            "PrWQjLwKv3VrwbZpFJ5RzxuKxWTFnOYlb/DjH/VY1f+Vf/8QAFREBAQAAAAAAAAAAAAAAAAAAMAH/2gAIAQIBAT8AON//xAA" + 
+                            "UEQEAAAAAAAAAAAAAAAAAAABA/9oACAEDAQE/AE//2Q==";
+                        break;
+                    case 4:
+                        document.getElementById("subj_name").textContent = "Daniel Osvaldo"
+                        document.getElementById("subj_lastname").textContent = "Galaviz Sanchez"
+                        document.getElementById("subj_age").textContent = "22"
+                        document.getElementById("subj_genre").textContent = "Masculino"
+                        document.getElementById("subj_career").textContent = "Ing. Computación"
+                        document.getElementById("subj_id").textContent = "E77889"
+                        document.getElementById("subj_coincidence").textContent = data.confidence
+                        document.getElementById("subject_img").scr = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAgICAgJCAkKCgkNDgw" + 
+                            "ODRMREBARExwUFhQWFBwrGx8bGx8bKyYuJSMlLiZENS8vNUROQj5CTl9VVV93cXecnNEBCAgICAkICQoKCQ0ODA4NExEQEBE" + 
+                            "THBQWFBYUHCsbHxsbHxsrJi4lIyUuJkQ1Ly81RE5CPkJOX1VVX3dxd5yc0f/CABEIAFAAUAMBIgACEQEDEQH/xAAwAAABBQE" + 
+                            "BAQAAAAAAAAAAAAAGAgMEBQcIAQABAQEBAAAAAAAAAAAAAAAAAAABAv/aAAwDAQACEAMQAAAA1r75Womik85mpTBoWOlPsN3" + 
+                            "ISh1ArxUcxYDeuDYAg2F9TG+gcRvc3otCPRHnya57P6SIH9MTUNgK8JlObsU2kl2XTUTIZbSkBSo1agK2dTK4Jjjmb0tN5+2" + 
+                            "GwQGJjlDinPJegns8gAfRvtQ+nxw//8QAMhAAAgEDAwIEBQMDBQAAAAAAAQIDAAQRBRIhBkETMVFxBxAUIjJSYaEjcoEkQpH" + 
+                            "C0v/aAAgBAQABPwDcfkFrXOodP0WBZLhiWZsIi+ZofE7Tnin/ANHNHKuNgOGD1pPxI0a7ZIryOS0f9b4MVDBAIOQfkRWKxQr" + 
+                            "WdbsdHtjNcs3ooVSxNa9q82taj9RLlRu2onntTNaR0fpc1kHmhLuSQSSa6o0ez0maFYFIEhYgV0X1z9Fix1R5Db4xHJ5iL3/" + 
+                            "akdHUMpyDRoisUa6819LxBZxE/wBJv6noTWiWMt7exqUYoCOQQuP8mrK6tpIhDFbvF4SYCnB4HsTXVG3UYZUFshEOWEruE2k" + 
+                            "UHmtpBgYlzkE9q6S1RZLLTLeGVWiMTKI/N4tnIDUTWflcrmF/tLY52jvjtWuysdRmBDYQ7VU5GK6Z0f6pkZslWO7HqDWn6dB" + 
+                            "YQeHHtQlOAW54FS6RBdwyK6Kw37/PIJHetatGtbjA2+EMhD5tz2PtXRF5dQavZmJ8I8uydMH8CDhqD5rNeK9NI5VgMciurdO" + 
+                            "ltdQd5GTLAHAOTzkZro+CB9Ot7hEOHXueQy8Gry7hLPttXlZftzs4HqAWq2uIo3eCK3aEkcjbwF/bFda+FHbWuxBvabA9cBa" + 
+                            "6FtYhPDNkHdGXf3XgA0tyVPkKSfcPKsfL4hW7QpAHm+x5XPH5MSN9fDrUZs31oTuiULMvqCxINTvYSKDIVarqa2hOUwPQLXV" + 
+                            "d3PPqYV+FjiGwem6ugprd2kik4kVtyY/3e9ZNRN8j518SrqwNvaw/VIblH3GBeXIIwCa+G0TG91R8ceFF/JNX9hBIGZoxnHB" + 
+                            "HBpbFlyduK6o0EmyudVL4ETRRAfrLHn/gV0ReadaXUrXN2I5ZFCIrDC+f6qUhsYPBpB5VqmqWmmW5muH/ALUH5N7Vr3WOqXS" + 
+                            "OkBMEZYKqxnls+rVcQk3CxZySdzt6+/ua6Q1KHT9YUylgk8axE9lJP2lqWWG83eDKkgVyjbCG2svBBx3FRGykuZrU3MfiQBW" + 
+                            "mjBy67vIY9TXV3g2fT12jzTH6y7It4pG3bAfyxSRncCPTmtM1zU9IdfAmzF3hflD/AOa6e6o0/WCsPMN1jJhfv/Ye9avdzah" + 
+                            "LPLK3L5AHZB2AqODM6BhkRM8mf3bhaiGZZpT3cAe1RPLBbzukpjVo8NgA5VWzWnW0Nvaxm0RkjdEfKjbuyPM1KkcMUkqAK7n" + 
+                            "G8+p43En0FdTawdY1Zmiz9NEBHbL6Rr392qJecfuRRAYLnuKBkilWSMlXRgwZTgqR3BqS4O6UE/jI5qWPbyCNr0w2WkRP6h/" + 
+                            "Br7hA0e0bQhUk+3IrpfV5Ne0GLSHuFiuowm1znMkcf/YV1xr8lwrabbS8QowuWTlXlYfgD6CpXhbUGeCDw4iAdhOduF5FGUL" + 
+                            "LFHtB+0ZPlzUD79n+amIBcn0H8mv/xAAYEQACAwAAAAAAAAAAAAAAAAAgQRARMP/aAAgBAgEBPwDNwysv/8QAFBEBAAAAAAA" + 
+                            "AAAAAAAAAAAAAQP/aAAgBAwEBPwBP/9k=";
+                        break;
+                }
+
+                if (sampleChart) sampleChart.destroy();
+                const ctxSample = document.getElementById('sample_graph').getContext('2d');
+                sampleChart = new Chart(ctxSample, {
+                    type: 'line',
+                    data: {
+                        labels: Array(samples.length).fill(''),
+                        datasets: [{
+                            label: 'ECG (Muestra)',
+                            data: samples,
+                            borderColor: '#4ef5e4',
+                            borderWidth: 3,
+                            fill: false,
+                            tension: 0.2,
+                            pointRadius: 0
+                        }]
+                    },
+                    options: {
+                            scales: {
+                                x: { 
+                                    grid: { color: '#449150' }, 
+                                    ticks: { color: '#0f0' },
+                                    title: { display: true, text: 'Tiempo (s)', color: '#0f0', font: { size: 14, weight: 'bold' } }
+                                },
+                                y: { 
+                                    grid: { color: '#449150' }, 
+                                    ticks: { color: '#0f0' },
+                                    title: { display: true, text: 'Voltaje (mV)', color: '#0f0', font: { size: 14, weight: 'bold' } }
+                                }
+                            }
+                    }
+                });
+            })
+            .catch(err => console.error('Error al tomar muestra:', err));
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        crearECGChart();
+        crearSampleChart();
+    });
+
+    document.getElementById('resetChartBtn').addEventListener('click', () => {
+        crearECGChart();
+        crearSampleChart();
+    });
+    
+  </script>
+
+  </body>
+  </html>

@@ -1,0 +1,4 @@
+Nombre: Luis Alberto Godínez Martínez
+Edad: 22
+Genero: Masculino
+Carrera: Ing. Computación

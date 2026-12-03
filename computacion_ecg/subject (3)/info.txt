@@ -1,0 +1,4 @@
+Nombre: Oscar
+Edad: 21
+Genero: Masculino
+Carrera: Ing. Computación

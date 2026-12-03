@@ -1,0 +1,4 @@
+Nombre: Kitzia
+Edad: 24
+Genero: Femenino
+Carrera: Ing. Computación
